@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="120" viewBox="0 0 400 120" role="img" aria-labelledby="ogc-title">
+<title id="ogc-title">1,708 contributions by source</title>
+<style>.bg{fill:#ffffff;stroke:#d0d7de}text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;fill:#656d76}.t{font-size:13px;font-weight:600;fill:#1f2328}.n{font-size:18px;font-weight:600;fill:#1f2328}.s{fill:#1f2328}.pb{font-size:9px;fill:#656d76}.pbn{font-weight:700;fill:#1f2328}</style>
+<rect class="bg" x="0.5" y="0.5" width="399" height="119" rx="6"/>
+<text class="t" x="12" y="25">1,708 contributions by source</text>
+<clipPath id="ogc-bar"><rect x="12" y="36" width="376" height="8" rx="4"/></clipPath>
+<g clip-path="url(#ogc-bar)"><rect x="12" y="36" width="376" height="8" fill="#ebedf0"/>
+<rect x="12" y="36" width="199" height="8" fill="#0072b2"/>
+<rect x="211" y="36" width="128" height="8" fill="#e69f00"/>
+<rect x="339" y="36" width="49" height="8" fill="#009e73"/>
+</g>
+<circle cx="17" cy="62" r="5" fill="#0072b2"/>
+<text class="s" x="26" y="66">Work <tspan>53%</tspan></text>
+<circle cx="205" cy="62" r="5" fill="#e69f00"/>
+<text class="s" x="214" y="66">Open source <tspan>34%</tspan></text>
+<circle cx="17" cy="82" r="5" fill="#009e73"/>
+<text class="s" x="26" y="86">Laptop <tspan>13%</tspan></text>
+<text class="pb" x="392" y="112" text-anchor="end">Powered by <tspan class="pbn">Open Git Calendar</tspan></text>
+</svg>

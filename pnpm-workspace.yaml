@@ -1,0 +1,44 @@
+# Supply-chain settings (pnpm 12, verified 2026-11-21 against pnpm.io/settings and
+# pnpm.io/supply-chain-security). pnpm reads only auth/registry/TLS/proxy keys from
+# .npmrc, so every other setting lives here. Weakening any of them is a high finding
+# (SECURITY-REVIEW.md, SC-07).
+packages:
+  - packages/*
+  - apps/cli
+
+# A version must be public for 3 days (unit: minutes) before it can be installed.
+minimumReleaseAge: 4320
+# Fail resolution instead of falling back when only a too-new version fits.
+minimumReleaseAgeStrict: true
+
+# Dependency build scripts (preinstall/install/postinstall) never run unless listed
+# here with `true`. strictDepBuilds makes install exit non-zero on any unreviewed
+# build script (ERR_PNPM_IGNORED_BUILDS), so a dependency that adds one fails CI.
+strictDepBuilds: true
+# Listed as false = reviewed and never run (D18): both ship prebuilt platform
+# binaries through optionalDependencies; their scripts only build from source.
+allowBuilds:
+  esbuild: false
+  '@parcel/watcher': false
+  # posthog-js pulls it in; its postinstall only prints a donation banner.
+  core-js: false
+
+# Only direct dependencies may resolve to git or tarball URLs.
+blockExoticSubdeps: true
+# Refuse a version whose publish trust evidence (provenance / trusted publisher)
+# is weaker than an earlier version of the same package.
+trustPolicy: no-downgrade
+
+verifyStoreIntegrity: true
+strictPeerDependencies: true
+engineStrict: true
+
+# Security overrides. Each names the advisory it closes; drop it once the
+# dependency that pulls the old version moves past it on its own.
+overrides:
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh (2026-12): eslint 10.15.0 pins 7.0.6.
+  # Same major, dev tooling only.
+  'cross-spawn@<7.1.0': 7.1.2
+  # GHSA-3924-r96c-gp9w (2026-12-07): eslint's @eslint/config-array and
+  # vite-plugin-checker pull 11.0.9. Same major, dev tooling only.
+  'minimatch@>=11.0.0 <11.0.10': 11.0.10

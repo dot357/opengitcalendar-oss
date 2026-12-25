@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="186" viewBox="0 0 400 186" role="img" aria-labelledby="ogc-title">
+<title id="ogc-title">Contribution stats</title>
+<style>.bg{fill:#ffffff;stroke:#d0d7de}text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;fill:#656d76}.t{font-size:13px;font-weight:600;fill:#1f2328}.n{font-size:18px;font-weight:600;fill:#1f2328}.s{fill:#1f2328}.pb{font-size:9px;fill:#656d76}.pbn{font-weight:700;fill:#1f2328}</style>
+<rect class="bg" x="0.5" y="0.5" width="399" height="185" rx="6"/>
+<text class="t" x="12" y="25">Contribution stats</text>
+<text x="388" y="25" text-anchor="end">last 12 months</text>
+<text class="n" x="12" y="56">1,708</text>
+<text x="12" y="72">contributions</text>
+<text class="n" x="106" y="56">5 d</text>
+<text x="106" y="72">current streak</text>
+<text class="n" x="200" y="56">11 d</text>
+<text x="200" y="72">longest streak</text>
+<text class="n" x="294" y="56">248</text>
+<text x="294" y="72">active days</text>
+<text x="12" y="92">Best day: 57 on 2026-04-09</text>
+<text class="s" x="12" y="114">Work <tspan>· GitHub</tspan></text>
+<text x="388" y="114" text-anchor="end" style="fill:#1a7f37">✓ verified</text>
+<text class="s" x="12" y="134">Open source <tspan>· GitLab</tspan></text>
+<text x="388" y="134" text-anchor="end" style="fill:#656d76">self-reported</text>
+<text class="s" x="12" y="154">Laptop <tspan>· Git</tspan></text>
+<text x="388" y="154" text-anchor="end" style="fill:#656d76">self-reported</text>
+<text class="pb" x="392" y="178" text-anchor="end">Powered by <tspan class="pbn">Open Git Calendar</tspan></text>
+</svg>

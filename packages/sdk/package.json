@@ -1,0 +1,39 @@
+{
+  "name": "@opengitcalendar/sdk",
+  "version": "0.4.0",
+  "description": "Open Git Calendar embed: the <ogc-calendar> web component. No cookies, no storage, no third-party requests, CSP-friendly.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dot357/opengitcalendar.git",
+    "directory": "packages/sdk"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ogc.js": "./dist/cdn/ogc.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/cdn/ogc.js"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/bundle.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@opengitcalendar/core": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4"
+  }
+}
