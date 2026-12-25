@@ -2,11 +2,20 @@
   "name": "@opengitcalendar/types",
   "version": "0.4.0",
   "description": "Shared zod schemas and types for Open Git Calendar (the upload payload contract).",
+  "keywords": [
+    "open-git-calendar",
+    "zod",
+    "schema"
+  ],
+  "homepage": "https://opengitcalendar.com",
+  "bugs": {
+    "url": "https://github.com/dot357/opengitcalendar-oss/issues"
+  },
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dot357/opengitcalendar.git",
+    "url": "git+https://github.com/dot357/opengitcalendar-oss.git",
     "directory": "packages/types"
   },
   "exports": {
@@ -15,7 +24,10 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist", "LICENSE"],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
   "sideEffects": false,
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

@@ -2,11 +2,20 @@
   "name": "@opengitcalendar/core",
   "version": "0.4.0",
   "description": "Open Git Calendar core: levels, merge modes and the pure SVG renderer.",
+  "keywords": [
+    "open-git-calendar",
+    "contribution-calendar",
+    "svg"
+  ],
+  "homepage": "https://opengitcalendar.com",
+  "bugs": {
+    "url": "https://github.com/dot357/opengitcalendar-oss/issues"
+  },
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dot357/opengitcalendar.git",
+    "url": "git+https://github.com/dot357/opengitcalendar-oss.git",
     "directory": "packages/core"
   },
   "exports": {

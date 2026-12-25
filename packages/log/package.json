@@ -2,11 +2,20 @@
   "name": "@opengitcalendar/log",
   "version": "0.4.0",
   "description": "Structured, redacting logger and error serialization shared by the Open Git Calendar CLI and API.",
+  "keywords": [
+    "open-git-calendar",
+    "logger",
+    "redaction"
+  ],
+  "homepage": "https://opengitcalendar.com",
+  "bugs": {
+    "url": "https://github.com/dot357/opengitcalendar-oss/issues"
+  },
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dot357/opengitcalendar.git",
+    "url": "git+https://github.com/dot357/opengitcalendar-oss.git",
     "directory": "packages/log"
   },
   "exports": {
@@ -15,7 +24,10 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist", "LICENSE"],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
   "sideEffects": false,
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

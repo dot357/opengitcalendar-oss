@@ -1,14 +1,30 @@
-# @opengitcalendar/sdk
+# Open Git Calendar embed
 
-The `<ogc-calendar>` web component: your Open Git Calendar on your own site, with tooltips, a year switcher and light/dark. MIT.
+**Your whole contribution calendar, live on your own site.**
 
-- No cookies, no storage, no third-party requests. One request, to `/v1/sdk/:handle`.
-- CSP-friendly: no `eval`, no inline scripts or `style` attributes (styles are adopted stylesheets).
-- Shadow DOM, so your page's CSS doesn't leak in; restyle it with CSS variables or `::part()`.
+`<ogc-calendar>` is a small web component that shows your
+[Open Git Calendar](https://opengitcalendar.com): GitHub, GitLab and the commits
+the CLI counts on your machine, in one calendar. Tooltips, a year switcher,
+light and dark, and your calendar art if you made some.
+
+[![npm](https://img.shields.io/npm/v/@opengitcalendar/sdk)](https://www.npmjs.com/package/@opengitcalendar/sdk)
+[![license](https://img.shields.io/npm/l/@opengitcalendar/sdk)](https://github.com/dot357/opengitcalendar-oss/blob/main/LICENSE)
+
+[Website](https://opengitcalendar.com) ·
+[Source](https://github.com/dot357/opengitcalendar-oss/tree/main/packages/sdk) ·
+[Issues](https://github.com/dot357/opengitcalendar-oss/issues)
+
+- **Private by design:** no cookies, no storage, no third-party requests. One
+  request, to `/v1/sdk/:handle`.
+- **CSP-friendly:** no `eval`, no inline scripts or `style` attributes (styles
+  are adopted stylesheets).
+- **Fits your page:** Shadow DOM, so your CSS doesn't leak in; restyle it with
+  CSS variables or `::part()`.
+- **Accessible:** arrow keys move through the days, and each count is read out.
 
 ## Embed
 
-1. On opengitcalendar.com: **Settings → Embed on your site**. Create a key and enter your site (`https://your.site`). The `www.` name counts as the same site, and `localhost` always works for testing.
+1. On opengitcalendar.com, open your **Dashboard → Embed**, create a key and enter your site (`https://your.site`). The `www.` name counts as the same site, and `localhost` always works for testing.
 2. Add to your page:
 
 ```html
@@ -73,3 +89,5 @@ Parts for `::part()`: `frame`, `head`, `label`, `years`, `year`, `grid`, `cell`,
 ## Keyboard and screen readers
 
 Tab to the calendar, then use the arrow keys: each day's count is shown and read out. With `doodle`, press **Draw**, pick a colour, then move with the arrow keys and press Space or Enter to paint.
+
+MIT licensed.

@@ -1,12 +1,27 @@
 {
   "name": "@opengitcalendar/sdk",
   "version": "0.4.0",
-  "description": "Open Git Calendar embed: the <ogc-calendar> web component. No cookies, no storage, no third-party requests, CSP-friendly.",
+  "description": "Show your Open Git Calendar on your own site: the <ogc-calendar> web component. No cookies, no storage, no third-party requests, CSP-friendly.",
+  "keywords": [
+    "web-component",
+    "custom-element",
+    "contribution-calendar",
+    "contribution-graph",
+    "github",
+    "gitlab",
+    "embed",
+    "portfolio",
+    "privacy"
+  ],
+  "homepage": "https://opengitcalendar.com",
+  "bugs": {
+    "url": "https://github.com/dot357/opengitcalendar-oss/issues"
+  },
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dot357/opengitcalendar.git",
+    "url": "git+https://github.com/dot357/opengitcalendar-oss.git",
     "directory": "packages/sdk"
   },
   "exports": {

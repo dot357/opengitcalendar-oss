@@ -1,12 +1,28 @@
 {
   "name": "opengitcalendar",
   "version": "0.4.0",
-  "description": "Open Git Calendar CLI: counts your commits locally and uploads only date -> count.",
+  "description": "Count your commits from any git host on your own machine and add them to one contribution calendar. Only date -> count leaves your machine.",
+  "keywords": [
+    "git",
+    "commits",
+    "contribution-calendar",
+    "contribution-graph",
+    "github",
+    "gitlab",
+    "bitbucket",
+    "cli",
+    "privacy",
+    "developer-profile"
+  ],
+  "homepage": "https://opengitcalendar.com",
+  "bugs": {
+    "url": "https://github.com/dot357/opengitcalendar-oss/issues"
+  },
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dot357/opengitcalendar.git",
+    "url": "git+https://github.com/dot357/opengitcalendar-oss.git",
     "directory": "apps/cli"
   },
   "bin": {

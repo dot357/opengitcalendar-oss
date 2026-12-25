@@ -1,5 +1,14 @@
 # @opengitcalendar/core
 
+> Part of [Open Git Calendar](https://opengitcalendar.com). This is a building block
+> shared by the other packages. To count your commits, use the CLI
+> ([`opengitcalendar`](https://www.npmjs.com/package/opengitcalendar)); to show your
+> calendar on a site, use [`@opengitcalendar/sdk`](https://www.npmjs.com/package/@opengitcalendar/sdk).
+>
+> [Source](https://github.com/dot357/opengitcalendar-oss/tree/main/packages/core) ·
+> [Issues](https://github.com/dot357/opengitcalendar-oss/issues)
+
+
 Pure logic for Open Git Calendar: activity levels, merge modes and the SVG calendar renderer. No I/O, no network.
 
 License: MIT.
