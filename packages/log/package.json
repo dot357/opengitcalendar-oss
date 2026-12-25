@@ -1,6 +1,6 @@
 {
   "name": "@opengitcalendar/log",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Structured, redacting logger and error serialization shared by the Open Git Calendar CLI and API.",
   "keywords": [
     "open-git-calendar",

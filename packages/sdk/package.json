@@ -1,6 +1,6 @@
 {
   "name": "@opengitcalendar/sdk",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Show your Open Git Calendar on your own site: the <ogc-calendar> web component. No cookies, no storage, no third-party requests, CSP-friendly.",
   "keywords": [
     "web-component",
