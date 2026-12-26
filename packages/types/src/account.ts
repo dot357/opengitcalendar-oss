@@ -92,6 +92,8 @@ export const ProfileUpdate = z.strictObject({
   cardOutline: z.boolean().optional(),
   /** Let profile visitors open the per-source breakdown (each source's own calendar). Off by default. */
   showBreakdown: z.boolean().optional(),
+  /** Let search engines index your public profile and list it in the sitemap. Off by default. */
+  searchable: z.boolean().optional(),
   /** Banner pattern on your profile page. */
   banner: Banner.optional(),
   /** Let signed-in visitors leave drawings on your embed, which you approve (OGC-8 P9). Off by default. */
