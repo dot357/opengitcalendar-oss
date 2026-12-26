@@ -67,6 +67,8 @@ Per source: a label and type you chose, and `date -> value` rows. Labels stay pr
 
 **Usage counts.** For running the service we count, per day, how many cards were served, embed requests, CLI uploads and emails were sent: one number per day and kind, nothing about who asked (no IP address, browser, handle or account). For embeds we also count requests per embed key, under the key's random id; once the key or the account is deleted, that id points to no one.
 
+**QR sign-in.** When you show a sign-in QR code on a computer, we store the browser and system name of that computer (like "Chrome on Windows", read from its user agent, nothing else) so your phone can show it before you approve. The record is deleted within about an hour of the code expiring, 2 minutes after it was made.
+
 ## GitHub and GitLab sources (synced by the server)
 
 If you add a GitHub source, the server uses your stored GitHub token to ask GitHub's GraphQL API for your contribution calendar: only the date and count for each day, and the list of years you have contributions in. It asks about no repositories, commits or other data, and keeps nothing else from the answer. It syncs at least once a day (currently every 6 hours), plus whenever you press "sync now". It stores the same `date -> value` rows as other sources, plus when the last sync succeeded. GitHub is the source of truth here, so these days can change later, unlike frozen uploads. These sources take no uploads, and their badge reads "verified". After 7 days without a good sync it reads "stale". Revoke access at any time in GitHub's settings under Applications, or delete the source.
