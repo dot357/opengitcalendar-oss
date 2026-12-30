@@ -1,6 +1,6 @@
 {
   "name": "@opengitcalendar/types",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Shared zod schemas and types for Open Git Calendar (the upload payload contract).",
   "keywords": [
     "open-git-calendar",
