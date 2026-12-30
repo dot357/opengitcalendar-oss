@@ -8,7 +8,7 @@ import { ledgerPath } from '../../src/state/paths.ts'
 import { cli, fakeServer, memorySecrets } from '../helpers.ts'
 import { tempDir } from '../git/fixture.ts'
 
-function setup(t: { after: (fn: () => void) => void }, options: { failCreate?: boolean } = {}) {
+function setup(t: { after: (fn: () => void) => void }, options: { failCreate?: boolean; empty?: boolean } = {}) {
   const dir = tempDir()
   t.after(dir.cleanup)
   const state = join(dir.path, 'state')
@@ -19,6 +19,7 @@ function setup(t: { after: (fn: () => void) => void }, options: { failCreate?: b
       if (options.failCreate === true) return { status: 500, json: {} }
       return { status: 201, json: { source: { id: 'src_abc', provider: 'git', label: 'Work', kind: 'counts' }, uploadToken: 'ogc_up_SECRET_MARKER' } }
     }
+    if (method === 'POST' && url.pathname === '/v1/sources/src_abc/lock') return { status: 200, json: { locked: options.empty !== true } }
     if (method === 'DELETE' && url.pathname === '/v1/sources/src_abc') return { status: 204 }
     return undefined
   })
@@ -84,14 +85,38 @@ test('list: paths and emails only on a TTY without --json (D11)', async (t) => {
   assert.match(tty.stdout, /#1 .*LEAK_MARKER_repo/)
 })
 
-test('remove deletes on the server, the keychain token, the ledger and the config entry', async (t) => {
+test('remove locks on the server and keeps the ledger; --delete-history erases both, also later', async (t) => {
   const s = setup(t)
   await cli(addArgs(s.repo), s.deps)
   mkdirSync(join(s.state, 'ledger'), { recursive: true })
   writeFileSync(ledgerPath(s.state, 'src_abc'), '{"version":1,"days":{}}')
   const result = await cli(['source', 'remove', 'src_abc'], s.deps)
   assert.equal(result.code, 0, result.stderr)
-  assert.equal(s.api.calls.at(-1)?.method, 'DELETE')
+  assert.match(result.stdout, /stays on your calendar, locked.*source remove src_abc --delete-history/)
+  const last = () => `${s.api.calls.at(-1)?.method} ${s.api.calls.at(-1)?.url.pathname}`
+  assert.equal(last(), 'POST /v1/sources/src_abc/lock')
+  assert.equal(s.api.calls.at(-1)?.body, undefined, 'the id is all it sends')
+  assert.equal(s.secrets.data.has('upload:src_abc'), false)
+  assert.deepEqual(JSON.parse(readFileSync(configPath(s.state), 'utf8')).sources, [])
+  assert.ok(readFileSync(ledgerPath(s.state, 'src_abc')), 'the ledger stays: it stops double counting')
+  assert.equal((await cli(['source', 'remove', 'src_abc'], s.deps)).code, 2, 'already removed here')
+  assert.equal((await cli(['source', 'remove', '../src_abc', '--delete-history'], s.deps)).code, 2)
+
+  const erased = await cli(['source', 'remove', 'src_abc', '--delete-history'], s.deps)
+  assert.equal(erased.code, 0, erased.stderr)
+  assert.match(erased.stdout, /deleted its history/)
+  assert.equal(last(), 'DELETE /v1/sources/src_abc')
+  assert.throws(() => readFileSync(ledgerPath(s.state, 'src_abc')))
+})
+
+test('remove: a source without history leaves nothing behind', async (t) => {
+  const s = setup(t, { empty: true })
+  await cli(addArgs(s.repo), s.deps)
+  mkdirSync(join(s.state, 'ledger'), { recursive: true })
+  writeFileSync(ledgerPath(s.state, 'src_abc'), '{"version":1,"days":{}}')
+  const result = await cli(['source', 'remove', 'src_abc'], s.deps)
+  assert.equal(result.code, 0, result.stderr)
+  assert.match(result.stdout, /had no history/)
   assert.equal(s.secrets.data.has('upload:src_abc'), false)
   assert.throws(() => readFileSync(ledgerPath(s.state, 'src_abc')))
   assert.deepEqual(JSON.parse(readFileSync(configPath(s.state), 'utf8')).sources, [])

@@ -36,12 +36,13 @@ test('stats card: numbers and one trust badge per source', () => {
     { label: '<i>OSS</i>', provider: 'github', trust: 'verified' },
     { label: 'Old', provider: 'git', trust: 'flagged' },
     { label: 'Lapsed', provider: 'github', trust: 'stale' },
+    { label: 'Old job', provider: 'gitlab', trust: 'locked', until: '2026-12-29' },
   ])
   assert.ok(svg.includes('>7<'))
   assert.ok(svg.includes('>2 d<'))
   assert.ok(svg.includes('Work <tspan>· GitLab</tspan>'))
   assert.ok(svg.includes('&lt;i&gt;OSS&lt;/i&gt;'))
-  for (const badge of ['self-reported', '✓ verified', '! flagged', '>stale<']) assert.ok(svg.includes(badge), badge)
+  for (const badge of ['self-reported', '✓ verified', '! flagged', '>stale<', '>verified until Dec 2026<']) assert.ok(svg.includes(badge), badge)
 })
 
 test('stats card: each streak says how much of it is verified (OGC-17 D5)', () => {

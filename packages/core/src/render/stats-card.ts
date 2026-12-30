@@ -1,19 +1,22 @@
 import { type Stats, streakProvenance, type VerifiedStreaks } from '../stats.ts'
 import { escapeXml } from './escape.ts'
-import { formatNumber, frame } from './frame.ts'
+import { formatMonth, formatNumber, frame } from './frame.ts'
 import { resolveTheme, type Palette, type ThemeName, type ThemeOverrides } from './themes.ts'
 
 /**
  * verified: the provider confirmed the counts (OAuth source, P7). stale: an
  * OAuth source whose last good sync is over 7 days old (D14). self-reported:
- * uploaded by the CLI. flagged: implausible days.
+ * uploaded by the CLI. flagged: implausible days. locked: was verified until
+ * the owner stopped or unlinked it (OGC-31); its days stay as they were.
  */
-export type Trust = 'verified' | 'stale' | 'self-reported' | 'flagged'
+export type Trust = 'verified' | 'stale' | 'locked' | 'self-reported' | 'flagged'
 
 export interface StatsSource {
   label: string
   provider: string
   trust: Trust
+  /** locked: ISO date of the last good sync, shown as "verified until Dec 2026". */
+  until?: string
 }
 
 export interface StatsCardOptions {
@@ -43,6 +46,7 @@ const PROVIDERS: Record<string, string> = { github: 'GitHub', gitlab: 'GitLab', 
 const TRUST: Record<Trust, { text: string; color: string }> = {
   verified: { text: '✓ verified', color: '#1a7f37' },
   stale: { text: 'stale', color: '#8c959f' },
+  locked: { text: 'locked', color: '#656d76' },
   'self-reported': { text: 'self-reported', color: '#656d76' },
   flagged: { text: '! flagged', color: '#bc4c00' },
 }
@@ -127,9 +131,10 @@ export function renderStatsCard(stats: Stats, sources: readonly StatsSource[], o
 
   for (const { source: s, name } of sourceNames(sources.slice(0, 6))) {
     const trust = TRUST[s.trust]
+    const month = s.trust === 'locked' && s.until !== undefined ? formatMonth(s.until) : undefined
     parts.push(
       `<text class="s" x="${PAD}" y="${y + 14}">${name}</text>`,
-      `<text x="${WIDTH - PAD}" y="${y + 14}" text-anchor="end" style="fill:${trust.color}">${trust.text}</text>`,
+      `<text x="${WIDTH - PAD}" y="${y + 14}" text-anchor="end" style="fill:${trust.color}">${month === undefined ? trust.text : `verified until ${month}`}</text>`,
     )
     y += 20
   }

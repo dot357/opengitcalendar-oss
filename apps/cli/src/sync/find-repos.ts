@@ -5,11 +5,22 @@ import { scanRepo, unionDays, type DayFingerprints } from '../git/scan.ts'
 
 export type CoveredBy = Coverage['covered'][number]['provider']
 
-/** The provider whose verified sync already counts this repo's commits, if any. */
+/** The provider whose verified sync already counts all of this repo's commits, if any. */
 export async function coveredBy(repo: string, coverage: Coverage | undefined): Promise<CoveredBy | undefined> {
+  const found = await coverageFor(repo, coverage)
+  return found?.until === undefined ? found?.provider : undefined
+}
+
+/**
+ * What the user's verified sources count of this repo, if anything: all of
+ * it, or with `until` (a locked source, OGC-31) its commits up to that day.
+ */
+export async function coverageFor(repo: string, coverage: Coverage | undefined): Promise<{ provider: CoveredBy; until?: string | undefined } | undefined> {
   if (coverage === undefined || coverage.covered.length === 0) return undefined
   const hosts = await remoteHosts(repo)
-  return coverage.covered.find((c) => hosts.includes(c.host))?.provider
+  const found = coverage.covered.filter((c) => hosts.includes(c.host))
+  // Several remotes: a live sync leaves the repo out, else the latest locked day counts.
+  return found.find((c) => c.until === undefined) ?? found.sort((a, b) => ((a.until ?? '') < (b.until ?? '') ? 1 : -1))[0]
 }
 
 /** One project: a repo with its clones and worktrees. */
@@ -70,5 +81,18 @@ const NAMES: Record<CoveredBy, string> = { github: 'GitHub', gitlab: 'GitLab' }
 export function skippedNote(skipped: FoundRepos['skipped']): string {
   return skipped
     .map((s) => `Skipped ${s.projects} ${s.projects === 1 ? 'repo' : 'repos'} already counted by your verified ${NAMES[s.provider]} sync (no double counting).\n`)
+    .join('')
+}
+
+export interface PartlyCounted {
+  provider: CoveredBy
+  until: string
+  projects: number
+}
+
+/** "1 repo: commits up to 2026-12-29 are already in your locked GitHub history, only later ones count." or '' */
+export function partlyNote(partly: readonly PartlyCounted[]): string {
+  return partly
+    .map((p) => `${p.projects} ${p.projects === 1 ? 'repo' : 'repos'}: commits up to ${p.until} are already in your locked ${NAMES[p.provider]} history, only later ones count.\n`)
     .join('')
 }

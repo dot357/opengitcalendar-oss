@@ -39,5 +39,6 @@ Follow these steps in order; skip a step when `status` shows it is already done.
 
 - Status: `opengitcalendar status --json`
 - Sync now: `opengitcalendar sync --json` (later syncs send the last 30 days)
-- Remove a source and its data on the server: `opengitcalendar source remove <sourceId>` (ask first)
+- Remove a source: `opengitcalendar source remove <sourceId>` (ask first). Its history stays on the calendar, locked. CLIs up to 0.4.1 delete it instead, so say which one applies (`opengitcalendar version`)
+- Delete a source's history for good: `opengitcalendar source remove <sourceId> --delete-history`, only when the user asks for exactly that
 - Log out: `opengitcalendar logout` (sources keep syncing with their upload tokens)

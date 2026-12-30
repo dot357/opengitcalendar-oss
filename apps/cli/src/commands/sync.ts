@@ -6,11 +6,11 @@ import { upload } from '../net/uploader.ts'
 import { SESSION_ACCOUNT, uploadAccount } from '../os/keychain.ts'
 import { loadConfig, resolveEndpoint, saveConfig, type SourceConfig } from '../state/config.ts'
 import { withLock } from '../state/files.ts'
-import { loadLedger, saveLedger } from '../state/ledger.ts'
+import { type Ledger, loadLedger, saveLedger } from '../state/ledger.ts'
 import { lockPath } from '../state/paths.ts'
 import { loadSalt } from '../state/salt.ts'
 import { buildPayload, localDate } from '../sync/payload.ts'
-import { coveredBy, type CoveredBy, skippedNote } from '../sync/find-repos.ts'
+import { coverageFor, type CoveredBy, type PartlyCounted, partlyNote, skippedNote } from '../sync/find-repos.ts'
 import { scanSource } from '../sync/scan-source.ts'
 import { EXIT, UsageError, parse, printJson } from './args.ts'
 import type { Command, CommandContext } from './types.ts'
@@ -28,6 +28,8 @@ interface Outcome {
   failedRepos?: number[]
   /** Repos left out because a verified source already counts them (no double reporting). */
   skipped?: { provider: CoveredBy; projects: number }[]
+  /** Repos of which only commits after a day count: a locked source holds the rest (OGC-31). */
+  partly?: PartlyCounted[]
   /** A repo is left out that earlier syncs counted: its old days stay on the server. */
   newlyLeftOut?: boolean
   error?: string
@@ -70,6 +72,9 @@ export const sync: Command = async (ctx) => {
       let kept: string[]
       const leftOut: string[] = []
       const skippedBy = new Map<CoveredBy, number>()
+      const after = new Map<string, string>()
+      const partlyBy = new Map<CoveredBy, PartlyCounted>()
+      const lockedLedgers: Ledger[] = []
       try {
         let covered
         try {
@@ -85,14 +90,20 @@ export const sync: Command = async (ctx) => {
         }
         kept = []
         for (const repo of source.repos) {
-          const provider = await coveredBy(repo, covered)
-          if (provider === undefined) {
+          const found = await coverageFor(repo, covered)
+          if (found === undefined) {
             kept.push(repo)
+          } else if (found.until !== undefined) {
+            kept.push(repo)
+            after.set(repo, found.until)
+            partlyBy.set(found.provider, { provider: found.provider, until: found.until, projects: (partlyBy.get(found.provider)?.projects ?? 0) + 1 })
           } else {
             leftOut.push(repo)
-            skippedBy.set(provider, (skippedBy.get(provider) ?? 0) + 1)
+            skippedBy.set(found.provider, (skippedBy.get(found.provider) ?? 0) + 1)
           }
         }
+        // Commits this machine sent for a source that is locked now are on the calendar already.
+        for (const id of covered.locked ?? []) if (id !== source.sourceId) lockedLedgers.push(await loadLedger(ctx.deps.stateDir, id))
       } catch (error) {
         outcomes.push({ sourceId: source.sourceId, days: 0, commits: 0, status: 'failed', error: error instanceof CliError ? error.message : 'could not check coverage' })
         continue
@@ -100,8 +111,8 @@ export const sync: Command = async (ctx) => {
       const skipped = [...skippedBy].map(([provider, projects]) => ({ provider, projects }))
       const before = new Set(source.leftOut ?? [])
       const newly = source.lastSync !== undefined && leftOut.some((repo) => !before.has(repo))
-      const extra = skipped.length > 0 ? { skipped, ...(newly ? { newlyLeftOut: true } : {}) } : {}
-      const scan = await scanSource({ ...source, repos: kept }, await loadLedger(ctx.deps.stateDir, source.sourceId), salt, today)
+      const extra = { ...(skipped.length > 0 ? { skipped, ...(newly ? { newlyLeftOut: true } : {}) } : {}), ...(partlyBy.size > 0 ? { partly: [...partlyBy.values()] } : {}) }
+      const scan = await scanSource({ ...source, repos: kept }, await loadLedger(ctx.deps.stateDir, source.sourceId), salt, today, { after, lockedLedgers })
       const payload = buildPayload({ sourceId: source.sourceId, kind: source.kind, counts: scan.counts, today, firstSync: source.lastSync === undefined })
       const base = { sourceId: source.sourceId, days: payload.days.length, commits: source.kind === 'counts' ? payload.days.reduce((n, d) => n + d.value, 0) : 0, ...extra }
       if (scan.failedRepos.length > 0) {
@@ -191,8 +202,9 @@ async function replaceWithLogin(ctx: CommandContext, endpoint: URL, source: Sour
 function describe(o: Outcome, sources: SourceConfig[]): string {
   const label = sources.find((s) => s.sourceId === o.sourceId)?.label ?? o.sourceId
   const head = `${label} (${o.sourceId}):`
-  const notes = o.skipped === undefined ? '' : `\n  ${skippedNote(o.skipped).trim()}${o.newlyLeftOut === true ? `\n  Days sent before stay on the server; for a clean history run \`opengitcalendar source remove ${o.sourceId}\` and add the source again.` : ''}`
-  return `${line(o, head)}${notes}`
+  const notes = o.skipped === undefined ? '' : `\n  ${skippedNote(o.skipped).trim()}${o.newlyLeftOut === true ? `\n  Days sent before stay on the server; for a clean history run \`opengitcalendar source remove ${o.sourceId} --delete-history\` and add the source again.` : ''}`
+  const partly = o.partly === undefined ? '' : `\n  ${partlyNote(o.partly).trim().replaceAll('\n', '\n  ')}`
+  return `${line(o, head)}${notes}${partly}`
 }
 
 function line(o: Outcome, head: string): string {

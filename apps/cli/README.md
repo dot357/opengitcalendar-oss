@@ -94,8 +94,14 @@ none of them end up in the agent's chat.
 
 **Does it count my GitHub commits twice?** No. Repos whose origin is on
 github.com, or on a GitLab you linked, are already counted by that account, so
-the CLI leaves them out while that account is linked. Clones and worktrees of
+the CLI leaves them out while that account is linked. If you unlink it, its history
+stays on your calendar and the CLI counts only commits made after it. Clones and worktrees of
 the same repo count once.
+
+**What happens when I remove a source?** `source remove <id>` stops counting it
+here and keeps its days on your calendar, locked: nothing changes them any more.
+`source remove <id> --delete-history` erases them too. Adding the same repos
+again on this machine doesn't count the locked commits twice.
 
 **Which commits count?** Commits you authored with one of the emails you gave
 it, in the repos you picked, on every local and remote-tracking branch. Merge

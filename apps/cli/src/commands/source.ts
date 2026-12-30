@@ -1,7 +1,7 @@
 import { rm, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { SourceLabel } from '@opengitcalendar/types'
-import { createSource, deleteSource } from '../net/api.ts'
+import { SourceId, SourceLabel } from '@opengitcalendar/types'
+import { createSource, deleteSource, lockSource } from '../net/api.ts'
 import { SESSION_ACCOUNT, uploadAccount } from '../os/keychain.ts'
 import { loadConfig, resolveEndpoint, saveConfig, type Config, type SourceConfig } from '../state/config.ts'
 import { ledgerPath } from '../state/paths.ts'
@@ -13,7 +13,7 @@ import type { Command, CommandContext } from './types.ts'
 const USAGE = [
   'opengitcalendar source add --label <name> (--email <you@work> [--email ...] | --git-email) [--repo <dir> ...] [--levels] [--json]',
   'opengitcalendar source list [--json]',
-  'opengitcalendar source remove <id>',
+  'opengitcalendar source remove <id> [--delete-history]',
   'opengitcalendar source repos <id> add|remove <dir> [<dir> ...]',
   'opengitcalendar source emails <id> add|remove <email> [<email> ...]',
 ].join('\n  ')
@@ -152,18 +152,36 @@ async function list(ctx: CommandContext): Promise<number> {
   return EXIT.ok
 }
 
+/**
+ * Stops counting a source here. Its days stay on the calendar, locked, unless
+ * `--delete-history` asks to erase them; that also works on a source removed
+ * earlier. The ledger of a locked source stays on this machine: it is how a new
+ * source with the same repos knows which commits are already counted.
+ */
 async function remove(ctx: CommandContext): Promise<number> {
-  const { positionals } = parse(ctx.args, {}, USAGE)
+  const { values, positionals } = parse(ctx.args, { 'delete-history': { type: 'boolean' } }, USAGE)
   const config = await loadConfig(ctx.deps.stateDir)
-  const found = findSource(config, positionals[0])
+  const erase = values['delete-history'] === true
+  const sourceId = erase && (await removedEarlier(ctx, positionals[0])) ? (positionals[0] as string) : findSource(config, positionals[0]).sourceId
   const api = { endpoint: resolveEndpoint(config, ctx.env), fetch: ctx.deps.fetch }
-  await deleteSource(api, await session(ctx), found.sourceId)
-  await ctx.deps.secrets.delete(uploadAccount(found.sourceId))
-  await rm(ledgerPath(ctx.deps.stateDir, found.sourceId), { force: true })
-  config.sources = config.sources.filter((s) => s !== found)
+  const token = await session(ctx)
+  let locked = false
+  if (erase) await deleteSource(api, token, sourceId)
+  else locked = (await lockSource(api, token, sourceId)).locked
+  await ctx.deps.secrets.delete(uploadAccount(sourceId))
+  if (!locked) await rm(ledgerPath(ctx.deps.stateDir, sourceId), { force: true })
+  config.sources = config.sources.filter((s) => s.sourceId !== sourceId)
   await saveConfig(ctx.deps.stateDir, config)
-  ctx.out.write(`Removed source ${found.sourceId} and its days on the server.\n`)
+  if (erase) ctx.out.write(`Removed source ${sourceId} and deleted its history from your calendar.\n`)
+  else if (locked) ctx.out.write(`Removed source ${sourceId}. Its history stays on your calendar, locked. To delete that too: \`opengitcalendar source remove ${sourceId} --delete-history\`\n`)
+  else ctx.out.write(`Removed source ${sourceId}. It had no history on the server.\n`)
   return EXIT.ok
+}
+
+/** A source removed on this machine before: gone from the config, its ledger kept. */
+async function removedEarlier(ctx: CommandContext, id: string | undefined): Promise<boolean> {
+  if (!SourceId.safeParse(id).success) return false
+  return (await stat(ledgerPath(ctx.deps.stateDir, id as string)).catch(() => undefined)) !== undefined
 }
 
 async function editList(ctx: CommandContext, field: 'repos' | 'emails'): Promise<number> {

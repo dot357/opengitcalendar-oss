@@ -38,6 +38,12 @@ while they are covered. A repo already in a source stays there and counts again
 by itself if you unlink that provider. The server says which hosts your verified
 sources cover; the remote host is matched on your machine and never sent.
 
+Unlinking keeps the provider's history, locked. The server then gives the last
+day it holds (`until`), and the CLI counts only later commits in those repos.
+`source remove` locks a CLI source the same way and keeps its ledger; the server
+lists the ids of locked sources, and commits in their ledgers are not counted in
+another source. This works per machine: another computer has its own ledgers.
+
 ## Output for agents
 
 Repo paths and emails print only when a command runs in a terminal. With

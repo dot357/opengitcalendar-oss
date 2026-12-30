@@ -167,3 +167,52 @@ test('a suspended account: sync says so instead of a bare coverage error (OGC-17
   assert.equal(result.code, 1)
   assert.match(result.stdout + result.stderr, /account is suspended; sign in on the website/)
 })
+
+const body = (api: ReturnType<typeof fakeServer>) => JSON.parse(api.calls.findLast((c) => c.url.pathname === '/v1/upload')?.body ?? '{"days":[]}') as { days: { date: string; value: number }[] }
+const active = (api: ReturnType<typeof fakeServer>) => body(api).days.filter((d) => d.value > 0).map((d) => [d.date, d.value])
+
+test('a locked GitHub history: only commits after its last day count, and sync says so (OGC-31)', async (t) => {
+  const locked = { covered: [{ provider: 'github', host: 'github.com', until: '2026-11-18' }], locked: [] }
+  const w = world(t, locked)
+  commit(w.wb, { email: ME, date: '2026-11-20T10:00:00+00:00', message: 'after leaving' })
+  // Even a brand new source, whose first sync sends the whole history.
+  const added = await cli(['source', 'add', '--label', 'Laptop', '--email', ME, '--repo', w.wb, '--repo', w.work], w.deps)
+  assert.doesNotMatch(added.stderr, /Skipped/, 'the repo counts again, so it is offered')
+  const result = await cli(['sync'], w.deps)
+  assert.equal(result.code, 0, result.stdout)
+  assert.match(result.stdout, /1 repo: commits up to 2026-11-18 are already in your locked GitHub history, only later ones count/)
+  assert.deepEqual(active(w.api), [['2026-11-19', 1], ['2026-11-20', 1]])
+  assert.ok(w.api.calls.filter((c) => c.url.pathname.endsWith('/coverage')).every((c) => c.url.search === '?locked=1' && c.body === undefined))
+
+  // Linked again: the whole repo is left out.
+  const relinked = world(t, { ...GITHUB, locked: [] })
+  const back = await cli(['sync'], { ...relinked.deps, stateDir: w.state, secrets: w.secrets })
+  assert.match(back.stdout, /Skipped 1 repo/)
+  assert.deepEqual(active(relinked.api), [['2026-11-19', 1]])
+})
+
+test('the same repos in a new source count nothing a locked source already holds (OGC-31)', async (t) => {
+  const w = world(t, { covered: [], locked: [] })
+  await cli(['source', 'add', '--label', 'Old', '--email', ME, '--repo', w.work], w.deps)
+  await cli(['sync'], w.deps)
+  assert.deepEqual(active(w.api), [['2026-11-19', 1]])
+
+  const next = fakeServer(({ method, url }) => {
+    if (url.pathname.endsWith('/coverage')) return { status: 200, json: { covered: [], locked: ['src_1', 'src_other_machine'] } }
+    if (url.pathname === '/v1/sources/src_1/lock') return { status: 200, json: { locked: true } }
+    if (method === 'POST' && url.pathname === '/v1/sources') return { status: 201, json: { source: { id: 'src_2' }, uploadToken: 'ogc_up_2' } }
+    if (url.pathname === '/v1/upload') return { status: 200, json: {} }
+    return undefined
+  })
+  const deps = { ...w.deps, fetch: next.fetch }
+  assert.equal((await cli(['source', 'remove', 'src_1'], deps)).code, 0)
+  commit(w.work, { email: ME, date: '2026-11-19T12:00:00+00:00', message: 'new, same day' })
+  await cli(['source', 'add', '--label', 'New', '--email', ME, '--repo', w.work], deps)
+  assert.equal((await cli(['sync'], deps)).code, 0)
+  assert.deepEqual(active(next), [['2026-11-19', 1]], 'only the commit the locked source never had')
+
+  // Its history deleted (here or on the website): the server names it no longer, and everything counts.
+  const deleted = world(t, { covered: [], locked: [] })
+  await cli(['sync'], { ...deps, fetch: deleted.api.fetch })
+  assert.deepEqual(active(deleted.api), [['2026-11-19', 2]])
+})

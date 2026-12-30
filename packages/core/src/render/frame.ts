@@ -41,6 +41,11 @@ export function formatDay(date: string): string | undefined {
   return m === null || month === undefined ? undefined : `${Number(m[3])} ${month} ${m[1]}`
 }
 
+/** "Dec 2026" from an ISO date. Undefined for anything else. */
+export function formatMonth(date: string): string | undefined {
+  return formatDay(date)?.replace(/^\d+ /, '')
+}
+
 /**
  * The card's last row: "Powered by **Open Git Calendar**" on the right and,
  * when `updated` (an ISO date) is given, "Updated 7 Dec 2026" on the left.

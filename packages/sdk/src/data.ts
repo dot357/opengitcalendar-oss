@@ -1,6 +1,6 @@
 import type { Art, ArtMode, ArtTiming, Palette, ThemeName } from '@opengitcalendar/core'
 
-export type Trust = 'verified' | 'stale' | 'self-reported' | 'flagged'
+export type Trust = 'verified' | 'stale' | 'locked' | 'self-reported' | 'flagged'
 
 /** GET /v1/sdk/:handle (apps/api card.controller `sdk`). Only the fields the element uses are typed. */
 export interface ProfileData {
@@ -9,7 +9,7 @@ export interface ProfileData {
   year?: number
   kind: 'counts' | 'levels'
   days: { date: string; value: number }[]
-  sources: { n: number; provider: string; label: string; trust: Trust }[]
+  sources: { n: number; provider: string; label: string; trust: Trust; until?: string }[]
   summary: { total: number; currentStreak: number; longestStreak: number; verified: { currentStreak: number; longestStreak: number } }
   look: { theme?: ThemeName; palette?: Palette; outline: boolean }
   updated?: string

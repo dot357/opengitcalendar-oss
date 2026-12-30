@@ -153,12 +153,24 @@ export async function rotateUploadToken(api: Api, token: string): Promise<{ rota
 /** A new upload token for an existing source, with the login session (after the old one expired). */
 export async function issueUploadToken(api: Api, session: string, sourceId: string): Promise<IssuedToken> {
   const response = await call(api, 'POST', `/v1/sources/${encodeURIComponent(SourceId.parse(sourceId))}/tokens`, { token: session })
+  if (response.status === 409) throw new ApiError(409, 'this source is locked: its history stays on your calendar, but it takes no uploads. Remove it with `opengitcalendar source remove` and add a new one')
   if (!response.ok) throw new ApiError(response.status, 'a new upload token could not be issued')
   const data = await json(response)
   const next = str(data, 'uploadToken')
   if (!UPLOAD_TOKEN.test(next)) throw new ApiError(response.status, 'unexpected response')
   const expires = isoOrUndefined(data.expiresAt)
   return { uploadToken: next, ...(expires === undefined ? {} : { expiresAt: expires }) }
+}
+
+/**
+ * Stops a source on the server and keeps its days there, locked (OGC-31).
+ * `locked: false`: there were no days to keep, or the source is already gone.
+ */
+export async function lockSource(api: Api, session: string, sourceId: string): Promise<{ locked: boolean }> {
+  const response = await call(api, 'POST', `/v1/sources/${encodeURIComponent(SourceId.parse(sourceId))}/lock`, { token: session })
+  if (response.status === 404) return { locked: false }
+  if (!response.ok) throw new ApiError(response.status, 'source could not be stopped')
+  return { locked: (await json(response)).locked === true }
 }
 
 /** Deletes a source on the server: its days and tokens go with it. A missing source counts as deleted. */
@@ -189,11 +201,12 @@ export async function profile(api: Api, session: string, update?: { public: bool
  * Hosts the user's verified sources already count, so their repos are never
  * counted again (no double reporting). `token` is the session (discover,
  * setup) or a source's upload token (sync, which may run without a session).
+ * `locked=1`: this CLI understands locked sources in the answer (OGC-31).
  */
 export async function coverage(api: Api, token: { session: string } | { upload: string }): Promise<Coverage> {
   const response = 'session' in token
-    ? await call(api, 'GET', '/v1/sources/coverage', { token: token.session })
-    : await call(api, 'GET', '/v1/upload/coverage', { token: token.upload })
+    ? await call(api, 'GET', '/v1/sources/coverage?locked=1', { token: token.session })
+    : await call(api, 'GET', '/v1/upload/coverage?locked=1', { token: token.upload })
   // 403 on the upload-token route: the account is suspended (OGC-17), same wording as the uploader.
   if (response.status === 403 && 'upload' in token) throw new ApiError(403, 'refused: the account is suspended; sign in on the website to see why')
   if (!response.ok) throw new ApiError(response.status, 'could not check which repos your verified sources already count')
